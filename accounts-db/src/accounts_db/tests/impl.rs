@@ -850,29 +850,6 @@ fn test_scan_accounts_stays_aborted_across_steps() {
     assert_eq!(visited, 1);
 }
 
-// Test that removing a rooted storage works correctly. This is behaviour specific to
-// the snapshot minimizer
-#[test]
-fn test_remove_slot_snapshot_minimizer() {
-    let db = AccountsDb::new_for_tests_with_config(Vec::new(), DEFAULT_ACCOUNTS_DB_CONFIG);
-    let rooted_slot = 9;
-    let key = Pubkey::default();
-    let account0 = AccountSharedData::empty(1, &key);
-    let ancestors = Ancestors::from(vec![rooted_slot]);
-    assert!(!db.contains(&key));
-    db.store_for_tests((rooted_slot, [(&key, &account0)].as_slice()));
-    db.add_root_and_flush_write_cache(rooted_slot);
-    assert!(db.storage.get_slot_storage_entry(rooted_slot).is_some());
-    assert!(db.contains(&key));
-    db.assert_load_account(rooted_slot, key, 1);
-
-    // Purge the slot
-    db.purge_slots_for_snapshot_minimizer([(&rooted_slot)].into_iter());
-    assert!(db.do_load_for_tests(&ancestors, &key).is_none());
-    assert!(db.storage.get_slot_storage_entry(rooted_slot).is_none());
-    assert!(!db.contains(&key));
-}
-
 fn update_accounts(accounts: &AccountsDb, pubkeys: &[Pubkey], slot: Slot, range: usize) {
     for _ in 1..1000 {
         let idx = rng().random_range(0..range);

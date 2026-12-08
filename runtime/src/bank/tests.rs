@@ -41,7 +41,10 @@ use {
     dashmap::DashMap,
     itertools::Itertools,
     rand::Rng,
-    rayon::{ThreadPool, ThreadPoolBuilder, iter::IntoParallelIterator},
+    rayon::{
+        ThreadPool, ThreadPoolBuilder,
+        iter::{IntoParallelIterator, IntoParallelRefIterator, ParallelIterator},
+    },
     solana_account::{
         Account, AccountSharedData, ReadableAccount, WritableAccount,
         state_traits::StateMutWincode as StateMut,
